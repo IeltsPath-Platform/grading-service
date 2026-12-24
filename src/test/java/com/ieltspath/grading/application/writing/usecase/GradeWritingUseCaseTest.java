@@ -157,13 +157,13 @@ class GradeWritingUseCaseTest {
     }
 
     @Test
-    void withoutAConfiguredModelNoAllowanceIsUsed() {
+    void withoutAConfiguredModelTheRequesterIsToldAtOnceAndNoAllowanceIsUsed() {
         when(grader.available()).thenReturn(false);
         Claim claim = claim(1, true, null);
 
         useCase.execute(claim);
 
-        verify(store).retryAt(eq(claim), eq("NOT_CONFIGURED"), any());
+        assertFailed(claim, "NOT_CONFIGURED");
         verify(store, never()).useDailyAllowance(any(), any(), anyInt());
     }
 

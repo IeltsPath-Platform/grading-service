@@ -34,7 +34,7 @@ public class GradeWritingUseCase {
     static final String NOT_CONFIGURED = "NOT_CONFIGURED";
     static final String LLM_BUSY = "LLM_BUSY";
     /** Waiting changes nothing for these. */
-    private static final Set<String> FINAL_FAILURES = Set.of(DAILY_LIMIT_REACHED, "INVALID_PROMPT");
+    private static final Set<String> FINAL_FAILURES = Set.of(DAILY_LIMIT_REACHED, "INVALID_PROMPT", NOT_CONFIGURED);
     private static final Logger log = LoggerFactory.getLogger(GradeWritingUseCase.class);
 
     private final WritingGradingStore gradings;
