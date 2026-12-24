@@ -1,5 +1,6 @@
 package com.ieltspath.grading.infrastructure.client;
 
+import com.ieltspath.commonllm.LlmClientFactory;
 import com.ieltspath.commonresilience.CallKind;
 import com.ieltspath.commonresilience.DownstreamUnavailableException;
 import com.ieltspath.commonresilience.ResilientCall;
@@ -8,6 +9,7 @@ import io.github.resilience4j.bulkhead.BulkheadConfig;
 import io.github.resilience4j.bulkhead.BulkheadRegistry;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.retry.RetryRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
 
@@ -25,8 +27,8 @@ class OpenAiCompatibleLlmClientBulkheadTest {
                 .maxWaitDuration(Duration.ZERO).build());
         bulkheads.bulkhead("llm");
         var resilience = new ResilientCall(CircuitBreakerRegistry.ofDefaults(), RetryRegistry.ofDefaults(), bulkheads);
-        var client = new OpenAiCompatibleLlmClient(RestClient.builder().baseUrl("http://unused").build(),
-                "key", "model", "", resilience);
+        var client = new OpenAiCompatibleLlmClient(new LlmClientFactory(RestClient.builder(), resilience,
+                new SimpleMeterRegistry()), "http://unused", "key", "model", "", 20, 8192);
         CountDownLatch entered = new CountDownLatch(4);
         CountDownLatch release = new CountDownLatch(1);
         List<Thread> held = new ArrayList<>();
