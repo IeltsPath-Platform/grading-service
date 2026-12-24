@@ -20,6 +20,8 @@ public class DeadLetterReplayConfig {
         return new DeadLetterReplayer(connectionFactory, amqpAdmin, List.of(
                 DeadLetterRoute.toQueue(WritingGradingMessagingConfig.DEAD_LETTER_QUEUE,
                         WritingGradingMessagingConfig.QUEUE),
+                DeadLetterRoute.toQueue(SpeakingGradingMessagingConfig.DEAD_LETTER_QUEUE,
+                        SpeakingGradingMessagingConfig.QUEUE),
                 DeadLetterRoute.toQueue(UserDeletionMessagingConfig.DEAD_LETTER_QUEUE,
                         UserDeletionMessagingConfig.QUEUE)));
     }

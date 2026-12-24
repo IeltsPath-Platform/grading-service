@@ -17,14 +17,15 @@ class DeadLetterReplayConfigTest {
     @Test
     void everyDeadLetterQueueThisServiceDeclaresHasARoute() {
         Set<String> declared = Stream.of(new UserDeletionMessagingConfig().gradingUserDeletedTopology(1),
-                        new WritingGradingMessagingConfig().writingGradingTopology(1))
+                        new WritingGradingMessagingConfig().writingGradingTopology(1),
+                        new SpeakingGradingMessagingConfig().speakingGradingTopology(1))
                 .flatMap(topology -> topology.getDeclarablesByType(Queue.class).stream())
                 .map(Queue::getName).filter(name -> name.endsWith(".dlq")).collect(Collectors.toSet());
 
         var replayer = new DeadLetterReplayConfig()
                 .gradingDeadLetterReplayer(mock(ConnectionFactory.class), mock(AmqpAdmin.class));
 
-        assertThat(declared).hasSize(2);
+        assertThat(declared).hasSize(3);
         assertThat(replayer.routes()).extracting(route -> route.deadLetterQueue())
                 .containsExactlyInAnyOrderElementsOf(declared);
     }

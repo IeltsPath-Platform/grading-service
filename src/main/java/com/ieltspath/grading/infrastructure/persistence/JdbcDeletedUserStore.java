@@ -59,10 +59,11 @@ public class JdbcDeletedUserStore implements DeletedUserStore {
                 rs.getInt("attempts")), leaseSeconds, maxAttempts, limit);
     }
 
-    /** Removes the learner's essays, grades and counts; a result still waiting for the broker goes too. */
+    /** Removes the learner's essays, spoken answers, grades and counts; a result still waiting for the broker goes too. */
     public void eraseLearner(UUID userId) {
         jdbc.update("DELETE FROM outbox_events WHERE user_id = ?", userId);
         jdbc.update("DELETE FROM writing_gradings WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM speaking_gradings WHERE user_id = ?", userId);
         jdbc.update("DELETE FROM daily_usage WHERE user_id = ?", userId);
     }
 

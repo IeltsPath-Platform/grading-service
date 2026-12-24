@@ -1,5 +1,6 @@
 package com.ieltspath.grading;
 
+import com.ieltspath.events.grading.SpeakingGradeRequestedV1;
 import com.ieltspath.events.grading.WritingGradingRequestedV1;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,7 +42,19 @@ public abstract class GradingIntegrationSupport {
 
     @BeforeEach
     void emptyTables() {
-        jdbc.execute("TRUNCATE writing_gradings, daily_usage, outbox_events, deleted_users, user_deletion_jobs");
+        jdbc.execute("TRUNCATE writing_gradings, speaking_gradings, speaking_analyses, daily_usage, outbox_events, deleted_users, user_deletion_jobs");
+    }
+
+    protected static SpeakingGradeRequestedV1 speakingRequest(UUID requestId, UUID userId, String... questions) {
+        List<SpeakingGradeRequestedV1.Recording> recordings = new ArrayList<>();
+        for (int index = 0; index < questions.length; index++) {
+            recordings.add(new SpeakingGradeRequestedV1.Recording(1, index + 1, questions[index],
+                    "speaking/" + userId + "/attempt/" + index + ".wav"));
+        }
+        UUID attempt = UUID.randomUUID();
+        return new SpeakingGradeRequestedV1(requestId, SpeakingGradeRequestedV1.EVENT_TYPE, Instant.now(),
+                "assessment-service", new SpeakingGradeRequestedV1.Data("assessment", attempt, attempt, userId,
+                SpeakingGradeRequestedV1.PART, true, recordings, null, List.of()));
     }
 
     protected static WritingGradingRequestedV1 request(UUID requestId, UUID userId, boolean counts, String essay) {

@@ -39,6 +39,17 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.ieltspath</groupId>
+            <artifactId>common-storage</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- Its native library needs glibc, so the image of this service is not an Alpine one. -->
+        <dependency>
+            <groupId>com.microsoft.cognitiveservices.speech</groupId>
+            <artifactId>client-sdk</artifactId>
+            <version>1.53.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
