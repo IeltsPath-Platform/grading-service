@@ -6,6 +6,7 @@ import com.ieltspath.commonoutbox.JdbcOutboxStore;
 import com.ieltspath.commonoutbox.OutboxPublisher;
 import com.ieltspath.commonoutbox.OutboxStore;
 import com.ieltspath.events.grading.GradingMessaging;
+import com.ieltspath.events.grading.SpeakingGradeCompletedV1;
 import com.ieltspath.events.grading.WritingGradingCompletedV1;
 import io.micrometer.core.instrument.binder.MeterBinder;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -31,10 +32,16 @@ public class GradingOutboxConfig {
     @Bean
     public OutboxPublisher gradingOutboxPublisher(RabbitTemplate rabbit,
                                                   @Value("${app.outbox.relay.confirm-timeout:PT5S}") Duration confirmTimeout) {
-        return new AmqpOutboxPublisher(rabbit, event -> WritingGradingCompletedV1.EVENT_TYPE.equals(event.eventType())
-                ? new AmqpOutboxPublisher.Route(GradingMessaging.EXCHANGE,
-                        GradingMessaging.writingCompletedRoutingKey(event.extra().get(REQUESTER)), event.eventType())
-                : null, confirmTimeout);
+        return new AmqpOutboxPublisher(rabbit, event -> {
+            String requester = event.extra().get(REQUESTER);
+            String routingKey = switch (event.eventType()) {
+                case WritingGradingCompletedV1.EVENT_TYPE -> GradingMessaging.writingCompletedRoutingKey(requester);
+                case SpeakingGradeCompletedV1.EVENT_TYPE -> GradingMessaging.speakingCompletedRoutingKey(requester);
+                default -> null;
+            };
+            return routingKey == null ? null
+                    : new AmqpOutboxPublisher.Route(GradingMessaging.EXCHANGE, routingKey, event.eventType());
+        }, confirmTimeout);
     }
 
     @Bean
